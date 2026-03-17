@@ -7,7 +7,6 @@ const navItems = [
   { href: "/", label: "타로 리딩", desc: "3카드 종합 리딩", icon: "🔮" },
   { href: "/daily", label: "데일리 리추얼", desc: "오늘의 에너지", icon: "☀️" },
   { href: "/spread", label: "맞춤 스프레드", desc: "주제별 상담", icon: "🃏" },
-  { href: "/reading", label: "AI 도슨트", desc: "대화형 리딩", icon: "💬" },
   { href: "/journal", label: "타로 저널", desc: "기록과 리포트", icon: "📔" },
 ];
 

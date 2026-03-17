@@ -258,78 +258,155 @@ export function generateSynthesisReading(
   positions: string[]
 ): string {
   const [past, present, future] = cards;
-  const pastDir = past.isReversed ? "역방향" : "정방향";
-  const presentDir = present.isReversed ? "역방향" : "정방향";
-  const futureDir = future.isReversed ? "역방향" : "정방향";
+  const dir = (c: DrawnCard) => (c.isReversed ? "역방향" : "정방향");
+  const msg = (c: DrawnCard) => (c.isReversed ? c.reversed : c.upright);
 
-  const pastMsg = past.isReversed ? past.reversed : past.upright;
-  const presentMsg = present.isReversed ? present.reversed : present.upright;
-  const futureMsg = future.isReversed ? future.reversed : future.upright;
-
-  // Build a rich synthesis reading
-  const synthesis = `🔮 세 장의 카드가 당신에게 들려주는 이야기
-
-━━━ ${positions[0]} ━━━
-${past.symbol} ${past.nameKo} (${pastDir})
-${pastMsg}
-
-━━━ ${positions[1]} ━━━
-${present.symbol} ${present.nameKo} (${presentDir})
-${presentMsg}
-
-━━━ ${positions[2]} ━━━
-${future.symbol} ${future.nameKo} (${futureDir})
-${futureMsg}
-
-━━━ 종합 리딩 ━━━
-${getSynthesisMessage(cards, positions)}`;
-
-  return synthesis;
-}
-
-function getSynthesisMessage(cards: DrawnCard[], positions: string[]): string {
-  const [past, present, future] = cards;
+  const positiveCount = cards.filter((c) => !c.isReversed).length;
   const allKeywords = cards.flatMap((c) => c.keywords);
   const uniqueKeywords = [...new Set(allKeywords)];
 
-  const positiveCount = cards.filter((c) => !c.isReversed).length;
-
-  let tone: string;
+  // ── Overall tone ──
+  let overallTone: string;
   if (positiveCount === 3) {
-    tone =
-      "세 장의 카드 모두 밝은 에너지를 띠고 있어요. 지금 당신은 좋은 흐름 위에 서 있습니다.";
+    overallTone =
+      "세 장의 카드가 모두 정방향으로 나왔습니다. 지금 당신의 에너지 흐름은 매우 긍정적이에요. 자신감을 갖고 앞으로 나아가도 좋을 시기입니다. 우주가 당신의 편에 서 있다는 메시지를 보내고 있어요.";
   } else if (positiveCount === 0) {
-    tone =
-      "세 장의 카드 모두 내면을 들여다보라는 메시지를 보내고 있어요. 지금은 성찰과 재정비의 시간입니다.";
+    overallTone =
+      "세 장의 카드가 모두 역방향으로 펼쳐졌습니다. 이것은 나쁜 징조라기보다, 지금이 깊은 내면 성찰의 시간이라는 의미예요. 외부의 일들에 에너지를 쏟기보다 자신의 내면을 들여다보고, 정리해야 할 감정이나 관계가 없는지 돌아볼 때입니다.";
   } else if (positiveCount >= 2) {
-    tone =
-      "전반적으로 긍정적인 흐름이지만, 한 곳에서 주의가 필요해요. 균형을 잘 잡아나간다면 좋은 결과가 기다리고 있습니다.";
+    overallTone =
+      "전반적으로 밝은 흐름 속에 한 장의 역방향 카드가 섞여 있습니다. 큰 방향은 좋지만, 균형이 필요한 지점이 하나 있다는 신호예요. 작은 부분을 세심하게 살핀다면, 더 완전한 결과를 만들어낼 수 있습니다.";
   } else {
-    tone =
-      "도전적인 시기를 지나고 있지만, 하나의 카드가 희망의 빛을 비추고 있어요. 그 빛을 놓치지 마세요.";
+    overallTone =
+      "도전적인 에너지가 강하게 느껴지는 배치입니다. 하지만 한 장의 정방향 카드가 분명한 희망의 빛을 보여주고 있어요. 지금 어려움을 느끼고 있더라도, 이 카드가 가리키는 방향에 집중하면 돌파구를 찾을 수 있을 거예요.";
   }
 
-  const pastToPresent = past.isReversed
-    ? `${positions[0]}에서 ${past.nameKo}(역방향)가 나타났다는 것은 과거에 해결되지 못한 ${past.keywords[0]}의 에너지가 남아있음을 의미해요.`
-    : `${positions[0]}의 ${past.nameKo}는 당신이 ${past.keywords[0]}의 경험을 바탕으로 성장해 왔음을 보여줍니다.`;
+  // ── Per-card deep readings ──
+  const pastReading = past.isReversed
+    ? `${positions[0]}의 자리에 ${past.nameKo}가 역방향으로 놓였습니다. 이는 과거에 ${past.keywords[0]}과(와) 관련된 경험이 아직 완전히 해소되지 않았음을 시사해요. 당시 충분히 표현하지 못했던 감정이나, 마무리 짓지 못한 상황이 지금의 당신에게도 미묘한 영향을 미치고 있을 수 있어요. ${msg(past)} 과거의 그 경험에서 어떤 교훈을 얻었는지 한 번 더 돌아보는 것이 중요합니다.`
+    : `${positions[0]}의 자리에 ${past.nameKo}가 정방향으로 당당히 서 있습니다. 당신은 과거에 ${past.keywords[0]}의 경험을 통해 단단한 내면의 토대를 쌓아왔어요. 그때의 선택과 노력이 지금의 당신을 여기까지 이끌어 주었습니다. ${msg(past)} 이 과거의 에너지는 지금도 당신의 자산으로 남아 있어요.`;
 
-  const presentFlow = present.isReversed
-    ? `지금 ${present.nameKo}(역방향)의 에너지 속에서 ${present.keywords[0]}에 대한 재고가 필요한 시점이에요.`
-    : `현재 ${present.nameKo}의 에너지가 함께하고 있어, ${present.keywords[0]}의 힘이 당신을 이끌고 있어요.`;
+  const presentReading = present.isReversed
+    ? `${positions[1]}의 자리에서 ${present.nameKo}가 역방향으로 나타났습니다. 현재 ${present.keywords[0]}에 관한 부분에서 막힘이나 혼란을 느끼고 있을 수 있어요. ${msg(present)} 지금 중요한 것은 무리하게 상황을 통제하려 하기보다, 잠시 멈추고 자신의 진짜 감정과 욕구가 무엇인지 정직하게 마주하는 것입니다. 때로는 '아무것도 하지 않는 것'이 가장 용기 있는 선택일 수 있어요.`
+    : `${positions[1]}의 자리에서 ${present.nameKo}가 정방향으로 빛나고 있습니다. 지금 당신에게는 ${present.keywords[0]}의 에너지가 충만하게 흐르고 있어요. ${msg(present)} 이 에너지를 온전히 받아들이고, 현재 하고 있는 일에 더 깊이 몰입해 보세요. 지금의 흐름을 믿는다면, 예상보다 더 좋은 결과로 이어질 수 있습니다.`;
 
-  const futureOutlook = future.isReversed
-    ? `앞으로 ${future.nameKo}(역방향)가 가리키는 방향을 의식한다면, ${future.keywords[0]}의 과제를 슬기롭게 넘길 수 있을 거예요.`
-    : `미래에는 ${future.nameKo}가 약속하는 ${future.keywords[0]}의 에너지가 펼쳐질 거예요. 기대해도 좋습니다.`;
+  const futureReading = future.isReversed
+    ? `${positions[2]}의 자리에 ${future.nameKo}가 역방향으로 놓였습니다. 앞으로 ${future.keywords[0]}과(와) 관련된 시험이나 과제가 다가올 수 있어요. ${msg(future)} 하지만 이것은 경고가 아니라 '미리 알아차리라'는 친절한 안내입니다. 지금부터 이 부분을 의식하고 준비한다면, 어려운 상황도 성장의 디딤돌로 바꿀 수 있어요. 두려워하지 마세요.`
+    : `${positions[2]}의 자리에 ${future.nameKo}가 정방향으로 밝게 펼쳐졌습니다. 앞으로 ${future.keywords[0]}의 에너지가 당신의 삶에 흘러들어올 거예요. ${msg(future)} 지금 하고 있는 노력의 결실이 곧 눈에 보이는 형태로 나타날 수 있습니다. 기대를 놓지 마세요. 좋은 변화는 이미 시작되고 있어요.`;
 
-  const advice = `오늘의 핵심 키워드는 「${uniqueKeywords.slice(0, 3).join(" · ")}」입니다. 이 세 가지를 마음에 품고 하루를 보내보세요.`;
+  // ── Flow connection ──
+  let flowAnalysis: string;
+  if (!past.isReversed && !present.isReversed && !future.isReversed) {
+    flowAnalysis = `세 카드의 흐름을 이어 읽어보면, ${past.nameKo}에서 시작된 ${past.keywords[0]}의 에너지가 ${present.nameKo}의 ${present.keywords[0]}으로 자연스럽게 이어지고, 궁극적으로 ${future.nameKo}의 ${future.keywords[0]}(으)로 꽃피우는 아름다운 흐름이 보입니다. 당신의 과거, 현재, 미래가 하나의 일관된 이야기로 연결되어 있어요. 지금 걷고 있는 길을 신뢰하세요.`;
+  } else if (past.isReversed && !present.isReversed && !future.isReversed) {
+    flowAnalysis = `과거의 ${past.nameKo}(역방향)에서 비롯된 미해결의 에너지가 있지만, 현재의 ${present.nameKo}가 그것을 극복하는 힘을 보여주고 있어요. 과거에 어떤 어려움이 있었더라도, 지금의 ${present.keywords[0]} 에너지가 이를 치유하고 있으며, 미래의 ${future.nameKo}는 그 치유가 완성될 것임을 약속하고 있습니다.`;
+  } else if (!past.isReversed && present.isReversed && !future.isReversed) {
+    flowAnalysis = `과거의 ${past.nameKo}가 준 단단한 기반 위에 있지만, 현재 ${present.nameKo}(역방향)의 에너지로 인해 일시적인 혼란이 있을 수 있어요. 하지만 걱정하지 마세요. 미래의 ${future.nameKo}가 이 혼란을 넘어선 후에 찾아올 맑은 하늘을 보여주고 있어요. 지금의 정체는 더 높이 도약하기 위한 웅크림입니다.`;
+  } else if (!past.isReversed && !present.isReversed && future.isReversed) {
+    flowAnalysis = `과거부터 현재까지의 흐름은 매우 안정적이에요. 다만 미래의 ${future.nameKo}(역방향)가 주의를 당부하고 있습니다. 지금의 좋은 에너지에 안주하지 말고, ${future.keywords[0]}의 측면에서 미리 준비하고 대비한다면 더 나은 결과를 만들 수 있을 거예요. 현재의 긍정적 에너지를 지혜롭게 활용하세요.`;
+  } else {
+    flowAnalysis = `세 카드의 흐름에서 정방향과 역방향이 교차하고 있어요. 이는 당신의 삶이 단선적인 흐름이 아니라, 복합적인 에너지 속에서 균형을 찾아가는 과정에 있음을 보여줍니다. ${past.nameKo}의 ${past.keywords[0]}, ${present.nameKo}의 ${present.keywords[0]}, ${future.nameKo}의 ${future.keywords[0]} — 이 세 가지 에너지가 서로 대화하며 당신에게 더 넓은 시야를 선물하고 있어요. 어느 하나에만 집중하기보다, 전체 그림을 바라보는 여유를 가져보세요.`;
+  }
 
-  return `${tone}
+  // ── Practical advice ──
+  const practicalAdvice = getPracticalAdvice(cards, positions);
 
-${pastToPresent} ${presentFlow} ${futureOutlook}
+  // ── Assemble ──
+  return `🔮 세 장의 카드가 당신에게 들려주는 이야기
 
-💫 ${advice}
 
-"${cards[Math.floor(Math.random() * 3)].affirmation}"`;
+━━━ 전체 에너지 흐름 ━━━
+
+${overallTone}
+
+
+━━━ ${positions[0]} — ${past.symbol} ${past.nameKo} (${dir(past)}) ━━━
+
+${pastReading}
+
+
+━━━ ${positions[1]} — ${present.symbol} ${present.nameKo} (${dir(present)}) ━━━
+
+${presentReading}
+
+
+━━━ ${positions[2]} — ${future.symbol} ${future.nameKo} (${dir(future)}) ━━━
+
+${futureReading}
+
+
+━━━ 카드 간의 흐름 ━━━
+
+${flowAnalysis}
+
+
+━━━ 오늘을 위한 조언 ━━━
+
+${practicalAdvice}
+
+
+━━━ 핵심 키워드 ━━━
+
+「${uniqueKeywords.join(" · ")}」
+
+이 키워드들이 오늘 하루 당신의 나침반이 되어줄 거예요.
+마음이 흔들릴 때마다 이 단어들을 떠올려 보세요.
+
+
+✨ "${cards[Math.floor(Math.random() * 3)].affirmation}"`;
+}
+
+function getPracticalAdvice(cards: DrawnCard[], positions: string[]): string {
+  const [past, present, future] = cards;
+  const positiveCount = cards.filter((c) => !c.isReversed).length;
+
+  const adviceParts: string[] = [];
+
+  // Advice based on past card
+  if (past.isReversed) {
+    adviceParts.push(
+      `먼저, ${past.nameKo}(역방향)가 과거에서 보낸 메시지를 놓치지 마세요. 혹시 아직 해결하지 못한 감정이나 관계가 있다면, 오늘 잠시 시간을 내어 그 부분을 정리해 보세요. 일기를 쓰거나, 신뢰하는 사람과 이야기를 나누는 것도 좋은 방법이에요.`
+    );
+  } else {
+    adviceParts.push(
+      `과거의 ${past.nameKo}가 보여준 ${past.keywords[0]}의 경험을 자양분으로 삼으세요. 비슷한 상황이 다시 찾아온다면, 그때의 지혜를 떠올려 보면 답이 보일 거예요.`
+    );
+  }
+
+  // Advice based on present card
+  if (present.isReversed) {
+    adviceParts.push(
+      `현재 ${present.nameKo}(역방향)의 에너지를 의식하되, 지나치게 걱정하지 마세요. 오늘 하루는 중요한 결정을 미루고, 대신 자기 돌봄에 집중해 보는 것을 권해드려요. 따뜻한 차 한 잔의 여유, 짧은 산책, 혹은 좋아하는 음악을 듣는 것만으로도 에너지가 전환될 수 있어요.`
+    );
+  } else {
+    adviceParts.push(
+      `지금 ${present.nameKo}의 ${present.keywords[0]} 에너지가 함께하고 있으니, 오늘은 평소보다 조금 더 적극적으로 움직여 보세요. 미뤄두었던 일을 시작하거나, 만나고 싶었던 사람에게 먼저 연락하는 것도 좋겠어요.`
+    );
+  }
+
+  // Advice based on future card
+  if (future.isReversed) {
+    adviceParts.push(
+      `미래의 ${future.nameKo}(역방향)를 대비해서, ${future.keywords[0]}과(와) 관련된 부분을 미리 점검해 두세요. 작은 준비가 큰 차이를 만들 수 있어요. 불안해하기보다 '알아차렸다'는 것 자체에 감사하며, 차분하게 대비해 나가면 됩니다.`
+    );
+  } else {
+    adviceParts.push(
+      `앞으로 ${future.nameKo}의 ${future.keywords[0]} 에너지가 다가오고 있어요. 이 좋은 흐름을 맞이하기 위해, 지금부터 마음의 공간을 열어두세요. 기대와 설렘을 품되, 조급해하지 않는 자세가 중요합니다.`
+    );
+  }
+
+  // Overall wrap-up
+  if (positiveCount >= 2) {
+    adviceParts.push(
+      `전체적으로 좋은 에너지 안에 있는 당신에게, 가장 중요한 것은 '감사'입니다. 지금의 좋은 흐름을 당연하게 여기지 않고 소중히 여긴다면, 이 에너지는 더 오래 당신 곁에 머물 거예요.`
+    );
+  } else {
+    adviceParts.push(
+      `지금 쉽지 않은 시간을 지나고 있을 수도 있어요. 하지만 기억하세요 — 타로 카드는 '정해진 운명'이 아니라 '지금 이 순간의 에너지'를 보여주는 것이에요. 당신의 선택과 의지에 따라 얼마든지 흐름을 바꿀 수 있습니다. 오늘의 리딩이 더 나은 내일을 위한 작은 등불이 되기를 바랍니다.`
+    );
+  }
+
+  return adviceParts.join("\n\n");
 }
 
 export const spreadTypes = [
